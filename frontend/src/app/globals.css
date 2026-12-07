@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Brand tokens - same violet→blue identity as the desktop inventory app */
+@theme {
+  --font-sans: var(--font-vazirmatn), system-ui, sans-serif;
+
+  --color-brand-50: #f1f0ff;
+  --color-brand-100: #e4e1ff;
+  --color-brand-200: #cbc6ff;
+  --color-brand-400: #8f87ff;
+  --color-brand-500: #6c63ff;
+  --color-brand-600: #564de0;
+  --color-brand-700: #443cb8;
+  --color-sky-brand: #3ea1ff;
+
+  --color-ink-950: #0a0f1d;
+  --color-ink-900: #111a2e;
+  --color-ink-800: #17213a;
+  --color-ink-700: #222d4a;
+
+  --color-grade-a: #16a34a;
+  --color-grade-b: #2563eb;
+  --color-grade-c: #d97706;
+
+  --radius-xl2: 1.25rem;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shine: shine 2.8s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-14px) rotate(-1deg); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shine {
+    from { background-position: 200% center; }
+    to { background-position: -200% center; }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #f6f7fb;
+}
+
+body {
+  background: #f6f7fb;
+  color: #18203a;
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, #8f87ff, #3ea1ff, #8f87ff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shine);
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(120deg, #6c63ff, #3ea1ff);
+}
+
+/* Component classes live in the components layer so utilities (pl-11, pr-9, ...) can override them. */
+@layer components {
+  .card {
+    @apply rounded-xl2 border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)];
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .btn-primary {
+    @apply bg-brand-gradient inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-white shadow-lg shadow-brand-500/25 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-ink-950 transition hover:border-brand-200 hover:bg-slate-50 disabled:opacity-50;
+  }
+}
+
+.stagger > * {
+  animation: var(--animate-fade-up);
+}
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(7) { animation-delay: 360ms; }
+.stagger > *:nth-child(8) { animation-delay: 420ms; }
+
+/* Latin specs (CPU names, GB, ...) stay left-to-right inside RTL text */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
