@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, LogIn, MapPin, Package, ShoppingBag, Store, Truck, User, Wallet,
+  AlertTriangle, Check, CreditCard, Loader2, Lock, LogIn, MapPin, Package, ShoppingBag, Store, Truck, User,
 } from "lucide-react";
 import { postJSON, type ShopInfo } from "@/lib/api";
 import { cartPayload, rememberOrder, useStore } from "@/lib/store";
@@ -17,11 +17,6 @@ import { useQuote } from "./useQuote";
 
 
 const SHIPPING_ICONS: Record<string, typeof Truck> = { courier: Truck, post: Package, pickup: Store };
-const PAYMENT_INFO: Record<string, { icon: typeof Truck; hint: string }> = {
-  online: { icon: CreditCard, hint: "پرداخت امن با همه‌ی کارت‌های عضو شتاب" },
-  card: { icon: Wallet, hint: "شماره کارت بعد از ثبت سفارش نمایش داده می‌شود" },
-  cod: { icon: Banknote, hint: "پرداخت با کارتخوان هنگام تحویل (فقط پیک و حضوری)" },
-};
 
 function Step({ number, title, icon: Icon, children }: { number: number; title: string; icon: typeof User; children: React.ReactNode }) {
   return (
@@ -62,7 +57,6 @@ export function CheckoutForm() {
   const [saveAddress, setSaveAddress] = useState(true);
   const [info, setInfo] = useState<ShopInfo | null>(null);
   const [shipping, setShipping] = useState("courier");
-  const [payment, setPayment] = useState("online");
   const [coupon, setCoupon] = useState(searchParams.get("coupon") ?? "");
   const [form, setForm] = useState({ name: "", phone: "", email: "", province: "", city: "", address: "", postal_code: "", note: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -72,10 +66,6 @@ export function CheckoutForm() {
   useEffect(() => {
     fetch("/api/shop-info").then((r) => r.json()).then(setInfo).catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (payment === "cod" && shipping === "post") setPayment("online");
-  }, [shipping, payment]);
 
   function applyAddress(address: Address) {
     setSelectedAddress(address.id);
@@ -113,7 +103,7 @@ export function CheckoutForm() {
       const result = await postJSON<{ code: string; payment_url: string | null }>("/api/orders", {
         items: cartPayload(cart),
         shipping_method: shipping,
-        payment_method: payment,
+        payment_method: "online",
         coupon,
         customer: form,
       });
@@ -244,21 +234,16 @@ export function CheckoutForm() {
             </Step>
           )}
 
-          <Step number={needsAddress ? 4 : 3} title="روش پرداخت" icon={CreditCard}>
-            <div className="space-y-3">
-              {info && Object.entries(info.payment_methods).map(([key, label]) => {
-                const { icon: Icon, hint } = PAYMENT_INFO[key] ?? PAYMENT_INFO.online;
-                const disabled = key === "cod" && shipping === "post";
-                return (
-                  <Choice key={key} selected={payment === key} disabled={disabled} onClick={() => setPayment(key)}>
-                    <Icon className="size-6 shrink-0 text-brand-500" />
-                    <span>
-                      <span className="block text-sm font-bold text-ink-950">{label}</span>
-                      <span className="mt-0.5 block text-xs text-slate-500">{hint}</span>
-                    </span>
-                  </Choice>
-                );
-              })}
+          <Step number={needsAddress ? 4 : 3} title="پرداخت" icon={CreditCard}>
+            <div className="flex items-center gap-4 rounded-xl2 border-2 border-brand-500 bg-brand-50/60 p-4">
+              <CreditCard className="size-7 shrink-0 text-brand-500" />
+              <span className="flex-1">
+                <span className="block text-sm font-bold text-ink-950">پرداخت اینترنتی</span>
+                <span className="mt-0.5 block text-xs leading-6 text-slate-500">
+                  پرداخت امن از درگاه بانکی با همه‌ی کارت‌های عضو شتاب. بعد از پرداخت موفق، سفارش بلافاصله آماده‌سازی می‌شود.
+                </span>
+              </span>
+              <Lock className="size-5 shrink-0 text-emerald-500" />
             </div>
           </Step>
         </div>
@@ -286,7 +271,7 @@ export function CheckoutForm() {
           <SummaryRows quote={quote} loading={loading} />
           <button type="submit" disabled={submitting || !quote?.ok} className="btn-primary w-full py-4 text-base">
             {submitting ? <Loader2 className="size-5 animate-spin" /> : <Lock className="size-5" />}
-            {payment === "online" ? "پرداخت و ثبت سفارش" : "ثبت نهایی سفارش"}
+            پرداخت و ثبت سفارش
           </button>
           <p className="text-center text-[11px] leading-5 text-slate-400">
             با ثبت سفارش، <Link href="/policies#terms" className="underline">قوانین فروشگاه</Link> را می‌پذیرید.

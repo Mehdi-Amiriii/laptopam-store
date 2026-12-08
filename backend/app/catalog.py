@@ -256,11 +256,10 @@ def contact(request: ContactRequest):
 
 @router.get("/shop-info")
 def shop_info():
-    from .pricing import CARD_TO_CARD, FREE_SHIPPING_OVER, PAYMENT_METHODS, SHIPPING_METHODS
+    from .pricing import FREE_SHIPPING_OVER, PAYMENT_METHODS, SHIPPING_METHODS
     return {
         "shipping_methods": SHIPPING_METHODS,
         "payment_methods": PAYMENT_METHODS,
         "free_shipping_over": FREE_SHIPPING_OVER,
-        "card_to_card": CARD_TO_CARD,
     }
 

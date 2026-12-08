@@ -56,7 +56,7 @@ with TestClient(app) as c:
     # order linked to account
     ls = c.get("/api/laptops").json()
     r = c.post("/api/orders", json={"items": [{"kind": "laptop", "slug": ls[0]["slug"]}, {"kind": "accessory", "slug": "mouse-wireless"}],
-        "shipping_method": "courier", "payment_method": "card",
+        "shipping_method": "courier", "payment_method": "online",
         "customer": {"name": "علی رضایی", "phone": "09123334455", "province": "تهران", "city": "تهران", "address": "خیابان انقلاب، پلاک ۴۲، واحد ۵", "postal_code": "1111122222"}})
     show("order", r); code = r.json()["code"]
     show("my orders", c.get("/api/account/orders"))

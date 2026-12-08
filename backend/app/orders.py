@@ -10,7 +10,7 @@ from .common import (ORDER_STATUS, add_event, normalize_phone, now_iso, release_
 from . import mailer
 from .auth import EMAIL_RE, current_user
 from .db import session
-from .pricing import CARD_TO_CARD, PAYMENT_METHODS, SHIPPING_METHODS, QuoteRequest, quote
+from .pricing import LEGACY_PAYMENT_LABELS, PAYMENT_METHODS, SHIPPING_METHODS, QuoteRequest, quote
 
 router = APIRouter(prefix="/api")
 
@@ -54,7 +54,7 @@ def create_order(request: CheckoutRequest, http: Request, background: Background
     if email and not EMAIL_RE.match(email):
         raise HTTPException(422, "ایمیل معتبر نیست.")
     if request.payment_method not in PAYMENT_METHODS:
-        raise HTTPException(422, "روش پرداخت نامعتبر است.")
+        raise HTTPException(422, "فقط پرداخت اینترنتی امکان‌پذیر است.")
     if request.shipping_method not in SHIPPING_METHODS:
         raise HTTPException(422, "روش ارسال نامعتبر است.")
     if request.shipping_method != "pickup":
@@ -65,8 +65,6 @@ def create_order(request: CheckoutRequest, http: Request, background: Background
             raise HTTPException(422, "کد پستی باید ۱۰ رقم باشد.")
     else:
         postal = ""
-    if request.payment_method == "cod" and request.shipping_method == "post":
-        raise HTTPException(422, "پرداخت در محل فقط برای ارسال با پیک یا تحویل حضوری ممکن است.")
 
     with session() as conn:
         release_expired(conn)
@@ -93,7 +91,7 @@ def create_order(request: CheckoutRequest, http: Request, background: Background
                 if not claimed:
                     raise HTTPException(409, f"موجودی «{item['title']}» کافی نیست.")
 
-        status = "processing" if request.payment_method == "cod" else "pending_payment"
+        status = "pending_payment"
         code = new_order_code(conn)
         cur = conn.execute(
             """INSERT INTO orders (code, status, customer_name, phone, province, city, address, postal_code, note,
@@ -143,14 +141,13 @@ def order_payload(conn, row) -> dict:
     order = dict(row)
     order["status_label"] = ORDER_STATUS.get(order["status"], order["status"])
     order["shipping_label"] = SHIPPING_METHODS.get(order["shipping_method"], {}).get("label", "")
-    order["payment_label"] = PAYMENT_METHODS.get(order["payment_method"], "")
+    order["payment_label"] = (PAYMENT_METHODS.get(order["payment_method"])
+                              or LEGACY_PAYMENT_LABELS.get(order["payment_method"], ""))
     order["items"] = [dict(r) for r in conn.execute(
         "SELECT kind, ref_slug, title, unit_price, qty, line_total FROM order_items WHERE order_id = ? ORDER BY id",
         (row["id"],))]
     order["events"] = [dict(r) for r in conn.execute(
         "SELECT status, note, created_at FROM order_events WHERE order_id = ? ORDER BY id", (row["id"],))]
-    if order["payment_method"] == "card":
-        order["card_to_card"] = CARD_TO_CARD
     return order
 
 
@@ -188,21 +185,3 @@ def mock_payment(code: str, result: PaymentResult, background: BackgroundTasks):
                          (now_iso(), order["id"]))
             add_event(conn, order["id"], "payment_failed", "پرداخت ناموفق بود یا لغو شد")
         return load_order(conn, code, result.phone)
-
-
-class CardReceipt(BaseModel):
-    phone: str
-    reference: str = Field(min_length=4, max_length=40)
-
-
-@router.post("/orders/{code}/card-receipt")
-def card_receipt(code: str, receipt: CardReceipt):
-    with session() as conn:
-        order = load_order(conn, code, receipt.phone)
-        if order["payment_method"] != "card" or order["status"] not in ("pending_payment", "payment_failed"):
-            raise HTTPException(409, "برای این سفارش امکان ثبت رسید وجود ندارد.")
-        reference = to_ascii_digits(receipt.reference).strip()
-        conn.execute("UPDATE orders SET status = 'pending_review', payment_ref = ?, updated_at = ? WHERE id = ?",
-                     (reference, now_iso(), order["id"]))
-        add_event(conn, order["id"], "pending_review", f"رسید کارت به کارت ثبت شد ({reference})")
-        return load_order(conn, code, receipt.phone)

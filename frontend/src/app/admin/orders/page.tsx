@@ -11,7 +11,6 @@ import { OrdersTable, type OrderRow } from "@/components/admin/OrdersTable";
 const TABS: [string, string][] = [
   ["", "همه"],
   ["processing", "در حال آماده‌سازی"],
-  ["pending_review", "تأیید واریز"],
   ["pending_payment", "در انتظار پرداخت"],
   ["shipped", "ارسال‌شده"],
   ["delivered", "تحویل‌شده"],

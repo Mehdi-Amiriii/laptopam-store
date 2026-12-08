@@ -30,22 +30,27 @@ with TestClient(app) as c:
     show("order", r)
     code = r.json()["code"]
     print("laptop status now", c.get(f"/api/laptops/{lap['slug']}").json()["laptop"]["status"])
-    show("double buy", c.post("/api/orders", json={"items": items[:1], "shipping_method": "pickup", "payment_method": "cod", "customer": cust}))
+    show("double buy", c.post("/api/orders", json={"items": items[:1], "shipping_method": "pickup", "payment_method": "online", "customer": cust}))
     show("track wrong phone", c.get(f"/api/orders/{code}", params={"phone": "09120000000"}))
     show("pay fail", c.post(f"/api/orders/{code}/pay", json={"phone": "09121112233", "success": False}))
     o = c.post(f"/api/orders/{code}/pay", json={"phone": "09121112233", "success": True}).json()
     print("paid:", o["status"], o["status_label"], [e["status"] for e in o["events"]], len(o["items"]))
-    # card order
-    r2 = c.post("/api/orders", json={"items": [{"kind": "accessory", "slug": "hdmi-cable", "qty": 3}], "shipping_method": "post", "payment_method": "card", "customer": cust}).json()
-    show("card receipt", c.post(f"/api/orders/{r2['code']}/card-receipt", json={"phone": "09121112233", "reference": "۱۲۳۴۵۶"}))
-    show("cod+post rejected", c.post("/api/orders", json={"items": [{"kind": "accessory", "slug": "hdmi-cable"}], "shipping_method": "post", "payment_method": "cod", "customer": cust}))
+    # only online payment is accepted
+    for method in ("card", "cod"):
+        rejected = c.post("/api/orders", json={"items": [{"kind": "accessory", "slug": "hdmi-cable"}], "shipping_method": "post", "payment_method": method, "customer": cust})
+        assert rejected.status_code == 422, rejected.text
+        show(f"{method} rejected", rejected)
+    assert list(c.get("/api/shop-info").json()["payment_methods"]) == ["online"]
+    # unpaid post order (cancelled below -> restock)
+    r2 = c.post("/api/orders", json={"items": [{"kind": "accessory", "slug": "hdmi-cable", "qty": 3}], "shipping_method": "post", "payment_method": "online", "customer": cust}).json()
+    show("post order", c.get(f"/api/orders/{r2['code']}", params={"phone": "09121112233"}))
     # admin
     show("admin no auth", c.get("/api/admin/dashboard"))
     show("admin bad pw", c.post("/api/admin/login", json={"password": "x"}))
     show("admin login", c.post("/api/admin/login", json={"password": "admin1234"}))
     d = c.get("/api/admin/dashboard").json()
     print("dash", d["revenue_month"], d["orders_today"], d["needs_action"], d["laptops_available"], d["laptops_sold"], len(d["recent_orders"]), len(d["sales_series"]))
-    # cancel card order -> restock
+    # cancel unpaid order -> restock
     before = [a for a in c.get("/api/accessories").json() if a["slug"] == "hdmi-cable"][0]["stock"]
     show("cancel", c.put(f"/api/admin/orders/{r2['code']}", json={"status": "cancelled", "note": "test"}))
     after = [a for a in c.get("/api/accessories").json() if a["slug"] == "hdmi-cable"][0]["stock"]

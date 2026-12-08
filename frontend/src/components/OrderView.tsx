@@ -7,7 +7,7 @@ import {
   AlertTriangle, Check, CheckCircle2, Circle, Copy, CreditCard, ExternalLink, Headset, Loader2, MapPin, PackageCheck, Phone,
   RotateCcw, Truck, XCircle,
 } from "lucide-react";
-import { postJSON, type Order } from "@/lib/api";
+import { type Order } from "@/lib/api";
 import { BRAND, POST_TRACKING_URL, telLink, whatsappLink } from "@/lib/brand";
 import { WhatsAppIcon } from "./SocialIcons";
 import { rememberOrder, recallOrderPhone } from "@/lib/store";
@@ -117,48 +117,6 @@ function PhoneGate({ onSubmit, error }: { onSubmit: (phone: string) => void; err
   );
 }
 
-function CardToCard({ order, phone, onUpdated }: { order: Order; phone: string; onUpdated: (o: Order) => void }) {
-  const [reference, setReference] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const card = order.card_to_card!;
-  return (
-    <div className="card space-y-4 border-brand-200 bg-brand-50/40 p-6">
-      <h2 className="flex items-center gap-2 font-bold text-ink-950"><CreditCard className="size-5 text-brand-500" /> پرداخت کارت به کارت</h2>
-      <p className="text-sm leading-7 text-slate-600">
-        مبلغ <b>{toman(order.total)}</b> را به کارت زیر واریز کنید و شماره‌ی پیگیری را ثبت کنید. سفارش پس از تأیید واریز ارسال می‌شود.
-      </p>
-      <div className="flex items-center justify-between rounded-xl bg-white p-4 ring-1 ring-slate-200">
-        <div>
-          <div className="ltr text-lg font-bold tracking-widest text-ink-950">{faDigits(card.number)}</div>
-          <div className="text-xs text-slate-500">{card.owner} · {card.bank}</div>
-        </div>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(card.number.replace(/-/g, ""))} className="btn-secondary px-3 py-2 text-xs">
-          <Copy className="size-4" /> کپی
-        </button>
-      </div>
-      <form
-        className="flex gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setError("");
-          try {
-            onUpdated(await postJSON<Order>(`/api/orders/${order.code}/card-receipt`, { phone, reference }));
-          } catch (err) {
-            setError((err as Error).message);
-          }
-          setBusy(false);
-        }}
-      >
-        <input value={reference} onChange={(e) => setReference(e.target.value)} required placeholder="شماره پیگیری / ۴ رقم آخر کارت مبدأ" className="field flex-1" />
-        <button type="submit" disabled={busy} className="btn-primary">{busy && <Loader2 className="size-4 animate-spin" />}ثبت رسید</button>
-      </form>
-      {error && <p className="text-sm text-rose-600">{error}</p>}
-    </div>
-  );
-}
-
 export function OrderView({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
   const searchParams = useSearchParams();
@@ -203,7 +161,6 @@ export function OrderView({ params }: { params: Promise<{ code: string }> }) {
   if (state === "gate" || !order) return <PhoneGate onSubmit={load} error={error} />;
 
   const awaitingOnline = order.payment_method === "online" && ["pending_payment", "payment_failed"].includes(order.status);
-  const awaitingCard = order.payment_method === "card" && ["pending_payment", "payment_failed"].includes(order.status);
   const success = ["processing", "shipped", "delivered", "pending_review"].includes(order.status);
 
   return (
@@ -236,8 +193,6 @@ export function OrderView({ params }: { params: Promise<{ code: string }> }) {
         )}
         {order.tracking_code && <TrackingCode order={order} />}
       </div>
-
-      {awaitingCard && <CardToCard order={order} phone={phone} onUpdated={setOrder} />}
 
       <div className="card p-6"><Timeline order={order} /></div>
 

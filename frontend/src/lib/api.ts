@@ -101,7 +101,6 @@ export interface ShopInfo {
   shipping_methods: Record<string, ShippingMethod>;
   payment_methods: Record<string, string>;
   free_shipping_over: number;
-  card_to_card: { number: string; owner: string; bank: string };
 }
 
 export interface QuoteLine {
@@ -169,7 +168,6 @@ export interface Order {
   created_at: string;
   items: OrderItem[];
   events: { status: string; note: string; created_at: string }[];
-  card_to_card?: { number: string; owner: string; bank: string };
 }
 
 export const USAGE_LABELS: Record<UsageKey, string> = {

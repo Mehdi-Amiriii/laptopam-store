@@ -40,7 +40,7 @@ Laptopam treats every device as a unique unit with its own page — the **laptop
 - Catalogue filters (brand, grade, RAM, price, sort, text search), global search, accessory pages, trade-in price estimator,
   "reserve for 24 h and test in store".
 - **Cart & checkout** — slide-over cart, server-side pricing, coupon codes, free-shipping threshold,
-  courier / post / in-store pickup, online payment / card-to-card / cash on delivery, order tracking with a status timeline.
+  courier / post / in-store pickup, online payment only (bank gateway), order tracking with a status timeline.
 - **Customer accounts** — sign up with username + email + password, email verification and password reset over SMTP (Gmail),
   saved addresses, order history, auto-filled checkout. Order emails on every status change.
 - **Support tickets** — logged-in customers open tickets (category, optional linked order, up to 3 screenshots),

@@ -111,12 +111,6 @@ def order_email(order: dict, headline: str, note: str = "") -> None:
             f"وضعیت: <b>{escape(order['status_label'])}</b></p>")
     if note:
         body += f"<p style=\"background:#f1f0ff;padding:12px;border-radius:10px\">{escape(note)}</p>"
-    card = order.get("card_to_card")
-    if card and order["status"] in ("pending_payment", "payment_failed"):
-        body += (f'<p style="background:#fff7e6;padding:12px;border-radius:10px">لطفاً مبلغ <b>{order["total"]:,} تومان</b> '
-                 f'را به کارت <b style="direction:ltr;display:inline-block">{escape(card["number"])}</b> '
-                 f'به نام {escape(card["owner"])} ({escape(card["bank"])}) واریز کنید و شماره‌ی پیگیری را در صفحه‌ی سفارش ثبت کنید. '
-                 'سفارش‌های پرداخت‌نشده پس از ۲ ساعت لغو می‌شوند.</p>')
     if order.get("tracking_code"):
         body += f"<p>کد رهگیری مرسوله: <b style=\"direction:ltr\">{escape(order['tracking_code'])}</b></p>"
     body += _items_table(order)

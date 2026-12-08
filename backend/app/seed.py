@@ -130,7 +130,7 @@ def seed_demo_orders(conn, rng: random.Random) -> None:
     customers = [("مریم احمدی", "09121234567", "تهران"), ("علی رضایی", "09351234567", "کرج"),
                  ("سارا محمدی", "09191234567", "تهران"), ("حسین کریمی", "09131234567", "اصفهان")]
     accessory_slugs = [row["slug"] for row in conn.execute("SELECT slug FROM accessories")]
-    statuses = ["delivered", "delivered", "shipped", "processing", "pending_review", "delivered"]
+    statuses = ["delivered", "delivered", "shipped", "processing", "processing", "delivered"]
     for index, status in enumerate(statuses):
         name, phone, city = customers[index % len(customers)]
         items = [CartItem(kind="accessory", slug=s, qty=1) for s in rng.sample(accessory_slugs, 2)]
@@ -141,8 +141,8 @@ def seed_demo_orders(conn, rng: random.Random) -> None:
                    shipping_method, shipping_cost, payment_method, subtotal, total, paid_at, created_at, updated_at)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (f"RT-DEMO{100 + index}", status, name, phone, city, city, "خیابان نمونه، کوچه‌ی ۳، پلاک ۱۲",
-             "1234567890", q["shipping_method"], q["shipping_cost"], "online" if status != "pending_review" else "card",
-             q["subtotal"], q["total"], None if status == "pending_review" else created, created, created),
+             "1234567890", q["shipping_method"], q["shipping_cost"], "online",
+             q["subtotal"], q["total"], created, created, created),
         )
         for line in q["lines"]:
             conn.execute(

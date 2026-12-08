@@ -11,12 +11,15 @@ SHIPPING_METHODS = {
 }
 FREE_SHIPPING_OVER = 40_000_000
 
+# Only online payment (bank gateway) is offered.
 PAYMENT_METHODS = {
     "online": "پرداخت اینترنتی",
+}
+# Labels for orders placed before card-to-card / cash on delivery were removed.
+LEGACY_PAYMENT_LABELS = {
     "card": "کارت به کارت",
     "cod": "پرداخت در محل (کارتخوان)",
 }
-CARD_TO_CARD = {"number": "6037-0000-0000-0000", "owner": "خدمات لپ‌تاپ احمدی‌پور", "bank": "بانک ملی"}
 
 BUNDLE_DISCOUNT_RATE = 0.05   # on accessories, when bought with a laptop (2+ accessories)
 BUNDLE_MIN_ACCESSORIES = 2
