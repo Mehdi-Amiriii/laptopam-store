@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  CheckCircle2, ChevronLeft, KeyRound, Loader2, LogOut, MailWarning, MapPin, Package, Pencil, Plus, Save, Star, Trash2,
+  CheckCircle2, ChevronLeft, Headset, KeyRound, Loader2, LogOut, MailWarning, MapPin, Package, Pencil, Plus, Save, Star, Trash2,
   UserRound,
 } from "lucide-react";
 import { postJSON } from "@/lib/api";
@@ -237,6 +237,9 @@ export function AccountDashboard() {
               <Icon className="size-5" /> {label}
             </Link>
           ))}
+          <Link href="/support" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-50">
+            <Headset className="size-5" /> پشتیبانی و تیکت‌ها
+          </Link>
           <button type="button" onClick={async () => { await logout(); router.replace("/"); }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-600 hover:bg-rose-50 hover:text-rose-600">
             <LogOut className="size-5" /> خروج

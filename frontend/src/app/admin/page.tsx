@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, ArrowLeft, Banknote, CalendarCheck, Inbox, Laptop, PackageCheck, Receipt, Users, Wallet } from "lucide-react";
+import {
+  AlertTriangle, ArrowLeft, Banknote, CalendarCheck, Headset, Inbox, Laptop, PackageCheck, Receipt, Users, Wallet,
+} from "lucide-react";
 import { adminFetch } from "@/lib/admin";
 import { faNumber, toman, tomanShort } from "@/lib/format";
 import { Loading, PageTitle } from "@/components/admin/ui";
@@ -19,6 +21,7 @@ interface Dashboard {
   stock_value: number;
   active_reservations: number;
   open_requests: number;
+  open_tickets: number;
   customers: number;
   low_stock: { id: number; name: string; stock: number }[];
   sales_series: { date: string; amount: number }[];
@@ -84,10 +87,16 @@ export default function AdminDashboard() {
         </div>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <Link href="/admin/customers" className="card col-span-2 flex items-center gap-3 p-5 transition hover:shadow-md">
+            <Link href="/admin/customers" className="card p-5 transition hover:shadow-md">
               <Users className="size-6 text-emerald-500" />
-              <span className="text-xl font-bold">{faNumber(data.customers)}</span>
-              <span className="text-xs text-slate-500">مشتری ثبت‌نام‌شده</span>
+              <div className="mt-2 text-xl font-bold">{faNumber(data.customers)}</div>
+              <div className="text-xs text-slate-500">مشتری ثبت‌نام‌شده</div>
+            </Link>
+            <Link href="/admin/tickets?status=waiting"
+              className={`card p-5 transition hover:shadow-md ${data.open_tickets > 0 ? "ring-2 ring-rose-200" : ""}`}>
+              <Headset className={`size-6 ${data.open_tickets > 0 ? "text-rose-500" : "text-brand-500"}`} />
+              <div className="mt-2 text-xl font-bold">{faNumber(data.open_tickets)}</div>
+              <div className="text-xs text-slate-500">تیکت منتظر پاسخ</div>
             </Link>
             <Link href="/admin/requests" className="card p-5 transition hover:shadow-md">
               <CalendarCheck className="size-6 text-violet-500" />

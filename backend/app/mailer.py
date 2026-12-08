@@ -15,7 +15,7 @@ from html import escape
 from . import settings
 from .db import DATA_DIR
 
-log = logging.getLogger("retech.mail")
+log = logging.getLogger("laptopam.mail")
 OUTBOX = DATA_DIR / "outbox"
 
 
@@ -34,13 +34,15 @@ def _layout(title: str, body_html: str, button: tuple[str, str] | None = None) -
 <html lang="fa" dir="rtl"><body style="margin:0;background:#f2f4fa;font-family:Vazirmatn,Tahoma,Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 12px"><tr><td align="center">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:20px;overflow:hidden">
-<tr><td style="background:#0a0f1d;padding:22px 28px;color:#fff;font-size:20px;font-weight:bold">{escape(settings.SHOP_NAME)}</td></tr>
+<tr><td style="background:#0a0f1d;padding:22px 28px;color:#fff;font-size:20px;font-weight:bold">{escape(settings.SHOP_NAME)}
+<div style="font-size:12px;font-weight:normal;color:#8995b3;margin-top:4px">{escape(settings.SHOP_FULL_NAME)}</div></td></tr>
 <tr><td style="padding:28px;color:#18203a;font-size:15px;line-height:2;text-align:right">
 <h1 style="font-size:20px;margin:0 0 12px">{escape(title)}</h1>
 {body_html}{button_html}
 </td></tr>
 <tr><td style="padding:18px 28px;background:#f7f8fc;color:#8995b3;font-size:12px;text-align:right">
-این ایمیل به‌صورت خودکار از فروشگاه {escape(settings.SHOP_NAME)} ارسال شده است.
+این ایمیل به‌صورت خودکار از {escape(settings.SHOP_FULL_NAME)} ارسال شده است.
+<br>واتساپ پشتیبانی: <a href="https://wa.me/{settings.SHOP_WHATSAPP}" style="color:#6c63ff">0{settings.SHOP_WHATSAPP[2:]}</a>
 </td></tr></table></td></tr></table></body></html>"""
 
 
@@ -120,3 +122,22 @@ def order_email(order: dict, headline: str, note: str = "") -> None:
     body += _items_table(order)
     send(order["email"], f"سفارش {order['code']} — {order['status_label']}", headline, body,
          ("مشاهده‌ی سفارش", f"{settings.SITE_URL}/order/{order['code']}?phone={order['phone']}"))
+
+
+TICKET_STATUS = {"open": "باز", "answered": "پاسخ داده شد", "customer_reply": "پاسخ مشتری", "closed": "بسته"}
+
+
+def ticket_reply_email(to: str, name: str, code: str, subject: str, reply: str) -> None:
+    send(to, f"پاسخ پشتیبانی به تیکت {code}", "پاسخ جدید پشتیبانی",
+         f"<p>{escape(name)} عزیز، به تیکت «{escape(subject)}» پاسخ داده شد:</p>"
+         f"<p style=\"background:#f1f0ff;padding:14px;border-radius:12px;white-space:pre-line\">{escape(reply[:1500])}</p>",
+         ("مشاهده و پاسخ", f"{settings.SITE_URL}/support/{code}"))
+
+
+def ticket_admin_email(code: str, subject: str, username: str, body: str, is_new: bool) -> None:
+    if not settings.ADMIN_EMAIL:
+        return
+    title = "تیکت جدید" if is_new else "پاسخ جدید مشتری"
+    send(settings.ADMIN_EMAIL, f"{title}: {code} — {subject}", f"{title} از {username}",
+         f"<p><b>{escape(subject)}</b></p><p style=\"white-space:pre-line\">{escape(body[:1500])}</p>",
+         ("پاسخ در پنل مدیریت", f"{settings.SITE_URL}/admin/tickets/{code}"))

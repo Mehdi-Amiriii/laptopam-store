@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  CalendarCheck, Check, CheckCircle2, HardDrive, Loader2, MemoryStick, PackagePlus, Phone, ShoppingBag, X,
+  CalendarCheck, Check, CheckCircle2, HardDrive, Loader2, MemoryStick, PackagePlus, ShoppingBag, X,
 } from "lucide-react";
-import { SHOP_PHONE, postJSON, type Accessory, type Laptop } from "@/lib/api";
+import { postJSON, type Accessory, type Laptop } from "@/lib/api";
+import { whatsappLink } from "@/lib/brand";
+import { WhatsAppIcon } from "./SocialIcons";
 import { useStore } from "@/lib/store";
-import { faDigits, faNumber, toman } from "@/lib/format";
+import { faNumber, toman } from "@/lib/format";
 import { AccessoryIcon } from "./AccessoryIcon";
 
 const BUNDLE_DISCOUNT = 0.05; // mirrors backend pricing.BUNDLE_DISCOUNT_RATE
@@ -161,16 +163,17 @@ export function PurchasePanel({ laptop, upgrades, accessories }: Props) {
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 py-2.5 text-xs text-white transition hover:bg-white/10">
                 <CalendarCheck className="size-4" /> رزرو و تست حضوری
               </button>
-              <a href={`tel:${SHOP_PHONE.replace(/-/g, "")}`}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 py-2.5 text-xs text-white transition hover:bg-white/10">
-                <Phone className="size-4" /> مشاوره: <span className="ltr">{faDigits(SHOP_PHONE)}</span>
+              <a href={whatsappLink(`سلام، درباره‌ی ${laptop.brand} ${laptop.model} (سریال ${laptop.serial}) سؤال دارم.`)}
+                target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 py-2.5 text-xs text-emerald-100 transition hover:bg-emerald-500/25">
+                <WhatsAppIcon className="size-4" /> سؤال در واتساپ
               </a>
             </div>
           </>
         ) : (
           <div className="py-2 text-center">
             <p className="font-bold">{laptop.status === "reserved" ? "این دستگاه فعلاً رزرو شده است" : "این دستگاه فروخته شد"}</p>
-            <p className="mt-2 text-sm text-slate-400">هر لپ‌تاپ ری‌تک فقط یک عدد است. گزینه‌های هم‌قیمت را پایین همین صفحه ببینید.</p>
+            <p className="mt-2 text-sm text-slate-400">هر لپ‌تاپ ما فقط یک عدد است. گزینه‌های هم‌قیمت را پایین همین صفحه ببینید.</p>
             <Link href="/laptops" className="bg-brand-gradient mt-4 inline-block rounded-xl px-5 py-2.5 text-sm">لپ‌تاپ‌های موجود</Link>
           </div>
         )}

@@ -14,7 +14,7 @@ DATA_DIR = Path(os.environ.get("RETECH_DATA_DIR", Path(__file__).resolve().paren
 DB_PATH = DATA_DIR / "shop.db"
 UPLOAD_DIR = DATA_DIR / "uploads"
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS laptops (
@@ -212,6 +212,30 @@ CREATE TABLE IF NOT EXISTS addresses (
     postal_code TEXT NOT NULL,
     is_default INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'other',
+    order_code TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open',       -- open / answered / customer_reply / closed
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS ticket_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+    sender TEXT NOT NULL,                      -- user / admin
+    body TEXT NOT NULL,
+    attachments TEXT NOT NULL DEFAULT '[]',    -- JSON list of upload paths
+    read_by_user INTEGER NOT NULL DEFAULT 0,
+    read_by_admin INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
 """
 
 # Columns added to existing tables after the first release (version -> statements).
@@ -221,6 +245,7 @@ MIGRATIONS = {
         "ALTER TABLE orders ADD COLUMN email TEXT NOT NULL DEFAULT ''",
         "UPDATE accessories SET description = REPLACE(description, ' با ۷ روز ضمانت بازگشت و', ' با')",
     ],
+    4: [],   # tickets + ticket_messages (new tables only)
 }
 
 

@@ -24,6 +24,8 @@ jobs:
         run: python smoke_test.py
       - name: Customer accounts (register, verify, reset, addresses, migrations)
         run: python test_accounts.py
+      - name: Support tickets (customer + admin)
+        run: python test_tickets.py
 
   frontend:
     name: Frontend build (Next.js)

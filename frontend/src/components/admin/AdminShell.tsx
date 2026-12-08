@@ -4,15 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  ExternalLink, Inbox, LayoutDashboard, Laptop, Loader2, LogOut, Menu, Receipt, Store, TicketPercent, TriangleAlert, Usb, Users, X,
+  ExternalLink, Headset, Inbox, LayoutDashboard, Laptop, Loader2, LogOut, Menu, Receipt, Store, TicketPercent, TriangleAlert, Usb, Users, X,
 } from "lucide-react";
 import { adminFetch } from "@/lib/admin";
 
-const NAV = [
+const NAV: { href: string; label: string; icon: typeof Receipt; exact?: boolean; badge?: "tickets" }[] = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard, exact: true },
   { href: "/admin/orders", label: "سفارش‌ها", icon: Receipt },
   { href: "/admin/laptops", label: "لپ‌تاپ‌ها", icon: Laptop },
   { href: "/admin/accessories", label: "لوازم جانبی", icon: Usb },
+  { href: "/admin/tickets", label: "تیکت‌ها", icon: Headset, badge: "tickets" },
   { href: "/admin/customers", label: "مشتریان", icon: Users },
   { href: "/admin/coupons", label: "کدهای تخفیف", icon: TicketPercent },
   { href: "/admin/requests", label: "درخواست‌ها", icon: Inbox },
@@ -25,6 +26,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<"checking" | "ok">(isLogin ? "ok" : "checking");
   const [defaultPassword, setDefaultPassword] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [waitingTickets, setWaitingTickets] = useState(0);
 
   useEffect(() => {
     if (isLogin) {
@@ -41,6 +43,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  // Tickets waiting for a reply: refreshed on navigation and every minute.
+  useEffect(() => {
+    if (isLogin || state !== "ok") return;
+    const load = () => adminFetch<{ waiting: number }>("/tickets-waiting").then((d) => setWaitingTickets(d.waiting)).catch(() => {});
+    load();
+    const timer = setInterval(load, 60_000);
+    window.addEventListener("tickets-changed", load);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("tickets-changed", load);
+    };
+  }, [isLogin, state, pathname]);
+
   if (isLogin) return <div className="min-h-screen bg-slate-100">{children}</div>;
   if (state === "checking") {
     return <div className="grid min-h-screen place-items-center bg-slate-100"><Loader2 className="size-8 animate-spin text-brand-500" /></div>;
@@ -56,12 +71,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <Link href="/admin" className="mb-8 flex items-center gap-2.5 px-2 pt-2">
         <span className="bg-brand-gradient grid size-10 place-items-center rounded-xl text-white"><Store className="size-5" /></span>
         <span>
-          <span className="block font-bold text-white">ری‌تک</span>
+          <span className="block font-bold text-white">لپ‌تاپم</span>
           <span className="block text-[11px] text-slate-500">پنل مدیریت فروشگاه</span>
         </span>
       </Link>
       <nav className="flex-1 space-y-1">
-        {NAV.map(({ href, label, icon: Icon, exact }) => {
+        {NAV.map(({ href, label, icon: Icon, exact, badge }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
             <Link key={href} href={href}
@@ -69,6 +84,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 active ? "bg-brand-gradient font-medium text-white shadow-lg shadow-brand-500/20" : "hover:bg-white/5 hover:text-white"
               }`}>
               <Icon className="size-5" /> {label}
+              {badge === "tickets" && waitingTickets > 0 && (
+                <span className="mr-auto grid min-w-5 place-items-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold leading-5 text-white">
+                  {waitingTickets.toLocaleString("fa-IR")}
+                </span>
+              )}
             </Link>
           );
         })}

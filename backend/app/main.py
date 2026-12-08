@@ -1,4 +1,4 @@
-"""ReTech shop API (FastAPI).
+"""Laptopam (خدمات لپ‌تاپ احمدی‌پور) shop API (FastAPI).
 
 Run (dev):  .venv\\Scripts\\python -m uvicorn app.main:app --reload --port 8000
 Docs:       http://127.0.0.1:8000/docs
@@ -6,10 +6,10 @@ Docs:       http://127.0.0.1:8000/docs
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import admin, auth, catalog, orders
+from . import admin, auth, catalog, orders, tickets
 from .db import DB_PATH, SCHEMA_VERSION, UPLOAD_DIR, init_db, schema_version
 
-app = FastAPI(title="ReTech Shop API", version="0.2.0")
+app = FastAPI(title="Laptopam Shop API", version="0.3.0")
 
 
 def prepare_database() -> None:
@@ -32,4 +32,5 @@ app.include_router(catalog.router)
 app.include_router(orders.router)
 app.include_router(admin.router)
 app.include_router(auth.router)
+app.include_router(tickets.router)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")

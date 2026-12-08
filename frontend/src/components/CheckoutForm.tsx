@@ -64,7 +64,7 @@ export function CheckoutForm() {
   const [shipping, setShipping] = useState("courier");
   const [payment, setPayment] = useState("online");
   const [coupon, setCoupon] = useState(searchParams.get("coupon") ?? "");
-  const [form, setForm] = useState({ name: "", phone: "", email: "", province: "تهران", city: "تهران", address: "", postal_code: "", note: "" });
+  const [form, setForm] = useState({ name: "", phone: "", email: "", province: "", city: "", address: "", postal_code: "", note: "" });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const { quote, loading } = useQuote(shipping, coupon);
@@ -221,7 +221,8 @@ export function CheckoutForm() {
               )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <label><span className="field-label">استان *</span>
-                  <select value={form.province} onChange={set("province")} className="field">
+                  <select required value={form.province} onChange={set("province")} className="field">
+                    <option value="" disabled>انتخاب استان…</option>
                     {PROVINCES.map((p) => <option key={p}>{p}</option>)}
                   </select></label>
                 <label><span className="field-label">شهر *</span>

@@ -16,12 +16,12 @@ const vazirmatn = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ری‌تک | خرید لپ‌تاپ استوک با شناسنامه و گارانتی",
-    template: "%s | ری‌تک",
+    default: "لپ‌تاپم | خدمات لپ‌تاپ احمدی‌پور — لپ‌تاپ استوک با شناسنامه و گارانتی",
+    template: "%s | لپ‌تاپم",
   },
   description:
-    "خرید لپ‌تاپ استوک تست‌شده با شناسنامه‌ی کامل: درصد سلامت باتری، گزارش تست ۱۲ مرحله‌ای، گرید ظاهری و گارانتی. به همراه لوازم جانبی و ارتقای رم و SSD.",
-  openGraph: { type: "website", locale: "fa_IR", siteName: "ری‌تک" },
+    "خدمات لپ‌تاپ احمدی‌پور (لپ‌تاپم): خرید لپ‌تاپ استوک تست‌شده با شناسنامه‌ی کامل: درصد سلامت باتری، گزارش تست ۱۲ مرحله‌ای، گرید ظاهری و گارانتی. به همراه لوازم جانبی و ارتقای رم و SSD.",
+  openGraph: { type: "website", locale: "fa_IR", siteName: "لپ‌تاپم — خدمات لپ‌تاپ احمدی‌پور" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

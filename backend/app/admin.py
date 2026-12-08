@@ -110,6 +110,8 @@ def dashboard():
             "SELECT id, name, stock FROM accessories WHERE published = 1 AND stock <= 3 ORDER BY stock LIMIT 6")]
         reservations = conn.execute("SELECT COUNT(*) FROM reservations WHERE status = 'active'").fetchone()[0]
         customers_total = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        open_tickets = conn.execute(
+            "SELECT COUNT(*) FROM tickets WHERE status IN ('open', 'customer_reply')").fetchone()[0]
         requests = conn.execute(
             "SELECT (SELECT COUNT(*) FROM tradein_requests WHERE handled = 0) + "
             "(SELECT COUNT(*) FROM contact_messages WHERE handled = 0)").fetchone()[0]
@@ -133,6 +135,7 @@ def dashboard():
         "active_reservations": reservations,
         "open_requests": requests,
         "customers": customers_total,
+        "open_tickets": open_tickets,
         "low_stock": low_stock,
         "sales_series": series,
         "recent_orders": recent,

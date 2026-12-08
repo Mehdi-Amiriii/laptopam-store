@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { use, useCallback, useEffect, useState } from "react";
 import {
-  AlertTriangle, CheckCircle2, Circle, Copy, CreditCard, Loader2, MapPin, PackageCheck, Phone, RotateCcw, Truck, XCircle,
+  AlertTriangle, Check, CheckCircle2, Circle, Copy, CreditCard, ExternalLink, Headset, Loader2, MapPin, PackageCheck, Phone,
+  RotateCcw, Truck, XCircle,
 } from "lucide-react";
-import { SHOP_PHONE, postJSON, type Order } from "@/lib/api";
+import { postJSON, type Order } from "@/lib/api";
+import { BRAND, POST_TRACKING_URL, telLink, whatsappLink } from "@/lib/brand";
+import { WhatsAppIcon } from "./SocialIcons";
 import { rememberOrder, recallOrderPhone } from "@/lib/store";
 import { faDigits, faNumber, toman } from "@/lib/format";
 
@@ -18,11 +21,58 @@ const FLOW_LABELS: Record<string, string> = {
   delivered: "تحویل",
 };
 
+const EVENT_LABELS: Record<string, string> = {
+  created: "سفارش ثبت شد",
+  pending_payment: "در انتظار پرداخت",
+  payment_failed: "پرداخت ناموفق",
+  pending_review: "در انتظار تأیید پرداخت",
+  processing: "پرداخت تأیید شد؛ در حال آماده‌سازی",
+  shipped: "ارسال شد",
+  delivered: "تحویل شد",
+  cancelled: "لغو شد",
+};
+
 function faDate(value: string) {
   const date = new Date(value.replace(" ", "T"));
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function TrackingCode({ order }: { order: Order }) {
+  const [copied, setCopied] = useState(false);
+  const isPost = order.shipping_method === "post";
+  return (
+    <div className="mx-auto mt-5 max-w-md rounded-2xl bg-brand-50 p-4 text-sm text-brand-800">
+      <p className="flex items-center justify-center gap-2">
+        <Truck className="size-4" /> {isPost ? "کد رهگیری پستی" : "کد رهگیری مرسوله"}:
+        <span className="ltr font-mono text-base font-bold">{order.tracking_code}</span>
+      </p>
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          className="btn-secondary px-3 py-2 text-xs"
+          onClick={() => {
+            navigator.clipboard?.writeText(order.tracking_code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          }}
+        >
+          {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />} {copied ? "کپی شد" : "کپی کد"}
+        </button>
+        {isPost && (
+          <a href={POST_TRACKING_URL} target="_blank" rel="noopener noreferrer" className="btn-primary px-3 py-2 text-xs">
+            <ExternalLink className="size-4" /> رهگیری در سایت پست
+          </a>
+        )}
+      </div>
+      {isPost && (
+        <p className="mt-3 text-xs leading-6 text-brand-700/80">
+          کد را کپی کنید و در سامانه‌ی رهگیری پست وارد کنید. پیامک وضعیت مرسوله را هم خود اداره‌ی پست برایتان می‌فرستد.
+        </p>
+      )}
+    </div>
+  );
 }
 
 function Timeline({ order }: { order: Order }) {
@@ -184,11 +234,7 @@ export function OrderView({ params }: { params: Promise<{ code: string }> }) {
         {order.status === "pending_review" && (
           <p className="mt-4 text-sm text-slate-600">رسید شما ثبت شد؛ پس از تأیید واریز (معمولاً کمتر از ۲ ساعت کاری) سفارش ارسال می‌شود.</p>
         )}
-        {order.tracking_code && (
-          <p className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-2 text-sm text-brand-700">
-            <Truck className="size-4" /> کد رهگیری مرسوله: <span className="ltr font-mono font-bold">{order.tracking_code}</span>
-          </p>
-        )}
+        {order.tracking_code && <TrackingCode order={order} />}
       </div>
 
       {awaitingCard && <CardToCard order={order} phone={phone} onUpdated={setOrder} />}
@@ -231,14 +277,24 @@ export function OrderView({ params }: { params: Promise<{ code: string }> }) {
             <h2 className="font-bold text-ink-950">تاریخچه</h2>
             {order.events.map((event, index) => (
               <div key={index} className="border-r-2 border-brand-200 pr-3">
-                <p className="text-slate-700">{event.note || event.status}</p>
+                <p className="text-slate-700">{event.note || EVENT_LABELS[event.status] || event.status}</p>
                 <p className="text-[11px] text-slate-400">{faDate(event.created_at)}</p>
               </div>
             ))}
           </div>
-          <a href={`tel:${SHOP_PHONE.replace(/-/g, "")}`} className="btn-secondary w-full">
-            <Phone className="size-4" /> پشتیبانی سفارش: <span className="ltr">{faDigits(SHOP_PHONE)}</span>
-          </a>
+          <div className="card space-y-2.5 p-5 text-sm">
+            <h2 className="font-bold text-ink-950">پیگیری و پشتیبانی</h2>
+            <a href={whatsappLink(`سلام، درباره‌ی سفارش ${order.code} سؤال دارم.`)} target="_blank" rel="noopener noreferrer"
+              className="btn-whatsapp w-full">
+              <WhatsAppIcon className="size-4" /> پیگیری در واتساپ
+            </a>
+            <Link href={`/support/new?order=${order.code}`} className="btn-secondary w-full">
+              <Headset className="size-4" /> ثبت تیکت برای این سفارش
+            </Link>
+            <a href={telLink} className="flex items-center justify-center gap-1.5 pt-1 text-xs text-slate-500 hover:text-brand-600">
+              <Phone className="size-3.5" /> تماس: <span className="ltr">{faDigits(BRAND.phone)}</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>

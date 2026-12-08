@@ -93,7 +93,7 @@ export default function CartPage() {
         <aside className="card space-y-5 p-6 lg:sticky lg:top-40">
           <CouponBox value={coupon} onApply={setCoupon} message={coupon ? quote?.coupon_message ?? "" : ""} applied={!!quote?.coupon_code} />
           <SummaryRows quote={quote} loading={loading} />
-          <p className="text-[11px] leading-5 text-slate-400">هزینه‌ی ارسال بر اساس پیک تهران تخمین زده شده؛ روش ارسال را در مرحله‌ی بعد انتخاب می‌کنید.</p>
+          <p className="text-[11px] leading-5 text-slate-400">هزینه‌ی ارسال بر اساس پیک درون‌شهری تخمین زده شده؛ روش ارسال را در مرحله‌ی بعد انتخاب می‌کنید.</p>
           <Link
             href={`/checkout${coupon ? `?coupon=${encodeURIComponent(coupon)}` : ""}`}
             aria-disabled={!quote?.ok}

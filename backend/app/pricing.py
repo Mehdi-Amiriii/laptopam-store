@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 SHIPPING_METHODS = {
-    "courier": {"label": "پیک موتوری (تهران)", "cost": 180_000, "eta": "همان روز یا روز بعد"},
+    "courier": {"label": "پیک موتوری (درون‌شهری)", "cost": 180_000, "eta": "همان روز یا روز بعد"},
     "post": {"label": "پست پیشتاز (سراسر کشور)", "cost": 280_000, "eta": "۲ تا ۴ روز کاری"},
     "pickup": {"label": "تحویل حضوری از فروشگاه", "cost": 0, "eta": "از فردا، ساعت ۱۰ تا ۲۰"},
 }
@@ -16,7 +16,7 @@ PAYMENT_METHODS = {
     "card": "کارت به کارت",
     "cod": "پرداخت در محل (کارتخوان)",
 }
-CARD_TO_CARD = {"number": "6037-0000-0000-0000", "owner": "فروشگاه ری‌تک", "bank": "بانک ملی"}
+CARD_TO_CARD = {"number": "6037-0000-0000-0000", "owner": "خدمات لپ‌تاپ احمدی‌پور", "bank": "بانک ملی"}
 
 BUNDLE_DISCOUNT_RATE = 0.05   # on accessories, when bought with a laptop (2+ accessories)
 BUNDLE_MIN_ACCESSORIES = 2

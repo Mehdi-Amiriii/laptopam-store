@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { BadgeCheck, Clock, Mail, MapPin, Phone, Store } from "lucide-react";
-import { SHOP_PHONE } from "@/lib/api";
+import { BRAND, telLink, whatsappLink } from "@/lib/brand";
 import { faDigits } from "@/lib/format";
+import { InstagramIcon, TelegramIcon, WhatsAppIcon } from "./SocialIcons";
+
+const SOCIALS = [
+  { href: whatsappLink(), label: "واتساپ", Icon: WhatsAppIcon, hover: "hover:bg-emerald-500" },
+  { href: BRAND.telegram, label: "کانال تلگرام", Icon: TelegramIcon, hover: "hover:bg-sky-500" },
+  { href: BRAND.instagram, label: "اینستاگرام", Icon: InstagramIcon, hover: "hover:bg-pink-500" },
+];
 
 const COLUMNS = [
   {
@@ -20,15 +27,16 @@ const COLUMNS = [
       ["/track", "پیگیری سفارش"],
       ["/faq", "سؤالات متداول"],
       ["/policies#return", "شرایط تعویض و مرجوعی"],
-      ["/policies#warranty", "گارانتی ری‌تک"],
+      ["/policies#warranty", "گارانتی فروشگاه"],
       ["/policies#shipping", "روش‌های ارسال"],
     ],
   },
   {
-    title: "ری‌تک",
+    title: BRAND.name,
     links: [
       ["/about", "درباره‌ی ما"],
       ["/contact", "تماس با ما"],
+      ["/support", "پشتیبانی و تیکت"],
       ["/policies#privacy", "حریم خصوصی"],
       ["/policies#terms", "قوانین و مقررات"],
     ],
@@ -44,18 +52,36 @@ export function Footer() {
             <span className="bg-brand-gradient grid size-10 place-items-center rounded-xl text-white">
               <Store className="size-5" />
             </span>
-            <span className="text-lg font-bold text-white">ری‌تک</span>
+            <span className="leading-tight">
+              <span className="block text-lg font-bold text-white">{BRAND.name}</span>
+              <span className="block text-xs text-slate-400">{BRAND.fullName}</span>
+            </span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
-            هر لپ‌تاپ ری‌تک قبل از فروش ۱۲ مرحله تست می‌شود و یک شناسنامه‌ی عمومی دارد. چیزی که می‌بینید، همان چیزی است
+            هر لپ‌تاپ ما قبل از فروش ۱۲ مرحله تست می‌شود و یک شناسنامه‌ی عمومی دارد. چیزی که می‌بینید، همان چیزی است
             که تحویل می‌گیرید.
           </p>
           <ul className="mt-5 space-y-2.5 text-sm">
-            <li className="flex items-center gap-2"><Phone className="size-4 text-brand-400" /> <span className="ltr">{faDigits(SHOP_PHONE)}</span></li>
-            <li className="flex items-center gap-2"><Clock className="size-4 text-brand-400" /> شنبه تا پنجشنبه، ۱۰ تا ۲۰</li>
-            <li className="flex items-center gap-2"><MapPin className="size-4 text-brand-400" /> تهران، خیابان ...، پاساژ ...</li>
-            <li className="flex items-center gap-2"><Mail className="size-4 text-brand-400" /> <span className="ltr">info@retech.ir</span></li>
+            <li className="flex items-center gap-2">
+              <Phone className="size-4 text-brand-400" />
+              <a href={telLink} className="ltr transition hover:text-white">{faDigits(BRAND.phone)}</a>
+            </li>
+            <li className="flex items-center gap-2"><Clock className="size-4 text-brand-400" /> {BRAND.hours}</li>
+            {BRAND.address && (
+              <li className="flex items-center gap-2"><MapPin className="size-4 text-brand-400" /> {BRAND.address}</li>
+            )}
+            {BRAND.email && (
+              <li className="flex items-center gap-2"><Mail className="size-4 text-brand-400" /> <span className="ltr">{BRAND.email}</span></li>
+            )}
           </ul>
+          <div className="mt-5 flex gap-2.5">
+            {SOCIALS.map(({ href, label, Icon, hover }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
+                className={`grid size-10 place-items-center rounded-xl bg-white/5 text-slate-300 transition hover:text-white ${hover}`}>
+                <Icon className="size-5" />
+              </a>
+            ))}
+          </div>
         </div>
 
         {COLUMNS.map((column) => (
@@ -79,7 +105,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/5 py-5 text-center text-xs text-slate-500">
-        © ری‌تک — تمامی حقوق محفوظ است.
+        © {BRAND.fullName} ({BRAND.name}) — تمامی حقوق محفوظ است.
       </div>
     </footer>
   );

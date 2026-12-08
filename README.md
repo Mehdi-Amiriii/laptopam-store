@@ -1,11 +1,13 @@
 <div align="center">
 
-# ReTech Store — ری‌تک
+# Laptopam — لپ‌تاپم
+
+**خدمات لپ‌تاپ احمدی‌پور** (Ahmadipour Laptop Services)
 
 **An e-commerce platform for refurbished laptops & accessories, where every laptop has a public "passport":
 battery health, a 12-step test report, cosmetic grade and its own photos.**
 
-[![CI](https://github.com/Mehdi-Amiriii/retech-store/actions/workflows/ci.yml/badge.svg)](https://github.com/Mehdi-Amiriii/retech-store/actions/workflows/ci.yml)
+[![CI](https://github.com/Mehdi-Amiriii/laptopam-store/actions/workflows/ci.yml/badge.svg)](https://github.com/Mehdi-Amiriii/laptopam-store/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -25,7 +27,7 @@ battery health, a 12-step test report, cosmetic grade and its own photos.**
 ## Why
 
 Buying a used laptop is mostly a trust problem: *Is the battery OK? Are the photos of this exact unit? What if it breaks?*
-ReTech treats every device as a unique unit with its own page — the **laptop passport** — and builds the whole shop around that.
+Laptopam treats every device as a unique unit with its own page — the **laptop passport** — and builds the whole shop around that.
 
 ## Features
 
@@ -41,12 +43,18 @@ ReTech treats every device as a unique unit with its own page — the **laptop p
   courier / post / in-store pickup, online payment / card-to-card / cash on delivery, order tracking with a status timeline.
 - **Customer accounts** — sign up with username + email + password, email verification and password reset over SMTP (Gmail),
   saved addresses, order history, auto-filled checkout. Order emails on every status change.
+- **Support tickets** — logged-in customers open tickets (category, optional linked order, up to 3 screenshots),
+  chat-style thread, unread badges, email notification on every reply; close / reopen.
+- **Contact everywhere** — floating WhatsApp / Telegram / phone / ticket button, "ask about this device" on WhatsApp
+  with a pre-filled message, order follow-up on WhatsApp, copyable Iran Post tracking code with a link to tracking.post.ir.
 - SEO: per-product metadata, schema.org `Product` / `FAQPage` JSON-LD, `sitemap.xml`, `robots.txt`.
 
 ### Admin panel (`/admin`)
 - Sales dashboard (monthly revenue, 14-day chart, items needing action, low stock)
 - Orders: status workflow, shipment tracking code, internal notes, cancel → items automatically back in stock
 - Laptops: full passport editor, test checklist, multi-image upload with automatic WebP compression and reordering
+- **Tickets**: waiting / answered / closed queues, search, quick replies, image attachments, "reply & close",
+  sidebar badge and optional email alert to the shop owner (`RETECH_ADMIN_EMAIL`)
 - Accessories, coupons, customers, in-store reservations, trade-in requests and contact messages
 
 ### Engineering
@@ -74,6 +82,10 @@ ReTech treats every device as a unique unit with its own page — the **laptop p
 |---|---|
 | ![](docs/screenshots/admin-dashboard.webp) | ![](docs/screenshots/admin-laptop-editor.webp) |
 
+| Support ticket (customer) | Tickets (admin) |
+|---|---|
+| ![](docs/screenshots/support.webp) | ![](docs/screenshots/admin-tickets.webp) |
+
 | Customer account | Transactional email | Mobile |
 |---|---|---|
 | ![](docs/screenshots/account.webp) | ![](docs/screenshots/email.webp) | <img src="docs/screenshots/mobile.webp" width="220"/> |
@@ -91,15 +103,15 @@ Browser ──► Next.js (frontend/, port 3000) ──/api/*, /uploads/*──�
 | API | FastAPI, Pydantic, SQLite, Pillow (image processing), smtplib | `backend/app/` |
 
 Backend modules: `catalog.py` (catalogue, search, finder, reservations), `pricing.py` (server-side cart pricing),
-`orders.py` (checkout, tracking, payment), `auth.py` (accounts), `admin.py`, `mailer.py`, `db.py` (schema + migrations).
+`orders.py` (checkout, tracking, payment), `auth.py` (accounts), `tickets.py` (support tickets), `admin.py`, `mailer.py`, `db.py` (schema + migrations).
 
 ## Quick start
 
 Requirements: Python 3.12+, Node.js 20.9+.
 
 ```bash
-git clone https://github.com/Mehdi-Amiriii/retech-store.git
-cd retech-store
+git clone https://github.com/Mehdi-Amiriii/laptopam-store.git
+cd laptopam-store
 
 # backend
 cd backend
@@ -132,6 +144,10 @@ Copy `backend/.env.example` to `backend/.env`:
 | `RETECH_SITE_URL` | public URL used in email links |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | outgoing email (for Gmail use an [App Password](https://myaccount.google.com/apppasswords)) |
 | `RETECH_COOKIE_SECURE` | `1` when served over HTTPS |
+| `RETECH_ADMIN_EMAIL` | optional — gets an email for each new ticket / customer reply |
+| `RETECH_SHOP_NAME`, `RETECH_SHOP_FULL_NAME`, `RETECH_SHOP_WHATSAPP` | shop identity used in emails |
+
+Shop name, phone, WhatsApp, Telegram, Instagram, hours and (once known) address live in `frontend/src/lib/brand.ts`.
 
 Without SMTP settings, emails are written to `backend/data/outbox/*.html`, so every flow can be tested locally.
 Frontend: `API_URL` (backend address, default `http://127.0.0.1:8000`) and `NEXT_PUBLIC_SITE_URL`.
@@ -142,10 +158,11 @@ Frontend: `API_URL` (backend address, default `http://127.0.0.1:8000`) and `NEXT
 cd backend && pip install -r requirements-dev.txt
 python smoke_test.py      # catalogue, cart pricing, coupons, orders, payments, stock, admin, uploads
 python test_accounts.py   # register, verify, login rate-limit, reset, profile, addresses, migrations
+python test_tickets.py    # tickets: create, attachments, permissions, admin reply, unread, close/reopen, limits
 cd ../frontend && npm run build   # includes type checking
 ```
 
-Both run in GitHub Actions on every push.
+All of them run in GitHub Actions on every push.
 
 ## Roadmap
 
@@ -160,10 +177,13 @@ Both run in GitHub Actions on every push.
 
 ## خلاصه‌ی فارسی
 
-**ری‌تک** یک فروشگاه اینترنتی برای لپ‌تاپ استوک و لوازم جانبی است که هر دستگاه در آن یک «شناسنامه» دارد:
+**لپ‌تاپم (خدمات لپ‌تاپ احمدی‌پور)** یک فروشگاه اینترنتی برای لپ‌تاپ استوک و لوازم جانبی است که هر دستگاه در آن یک «شناسنامه» دارد:
 درصد سلامت باتری، گزارش تست ۱۲ مرحله‌ای، گرید ظاهری و عکس‌های واقعی همان دستگاه.
 امکانات: لپ‌تاپ‌یاب، مقایسه، ارتقای رم و SSD هنگام خرید، سبد خرید و تسویه‌حساب با کد تخفیف و روش‌های مختلف ارسال و پرداخت،
-پیگیری سفارش، حساب کاربری با تأیید ایمیل، و پنل مدیریت کامل برای سفارش‌ها، محصولات، عکس‌ها، کدهای تخفیف و مشتریان.
+پیگیری سفارش با کد رهگیری پست، حساب کاربری با تأیید ایمیل، **تیکت پشتیبانی** با پیوست تصویر،
+دکمه‌ی ارتباط سریع واتساپ/تلگرام، و پنل مدیریت کامل برای سفارش‌ها، محصولات، عکس‌ها، کدهای تخفیف، تیکت‌ها و مشتریان.
+
+ارتباط: [واتساپ](https://wa.me/989166180728) · [تلگرام](https://t.me/laptopam) · [اینستاگرام](https://www.instagram.com/ahmadiamin405)
 
 </div>
 

@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import {
-  BadgePercent, ChevronDown, Laptop, LogOut, MapPin, Menu, Package, PackageSearch, Repeat, Scale, Search, ShieldCheck,
-  ShoppingBag, Sparkles, Store, Truck, UserRound, Usb, X,
+  BadgePercent, ChevronDown, Headset, Laptop, LogOut, MapPin, Menu, Package, PackageSearch, Repeat, Scale, Search,
+  ShieldCheck, ShoppingBag, Sparkles, Store, Truck, UserRound, Usb, X,
 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { faNumber } from "@/lib/format";
+import { BRAND } from "@/lib/brand";
 
 const NAV = [
   { href: "/laptops", label: "لپ‌تاپ استوک", icon: Laptop },
@@ -92,6 +93,50 @@ function CartButton() {
   );
 }
 
+/** Unread support replies for the logged-in customer (polled every 2 minutes). */
+function useTicketUnread() {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!user) {
+      setUnread(0);
+      return;
+    }
+    let alive = true;
+    const load = () =>
+      fetch("/api/tickets/unread", { credentials: "same-origin", cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { unread: 0 }))
+        .then((d) => alive && setUnread(d.unread ?? 0))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 120_000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [user, pathname]);
+  return unread;
+}
+
+function SupportLink() {
+  const unread = useTicketUnread();
+  return (
+    <Link
+      href="/support"
+      className="relative hidden items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-ink-950 lg:flex"
+    >
+      <Headset className="size-5" />
+      پشتیبانی
+      {unread > 0 && (
+        <span className="absolute -left-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-4 text-white">
+          {faNumber(unread)}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 function AccountButton() {
   const { user, loading, logout } = useAuth();
   const [open, setOpen] = useState(false);
@@ -119,6 +164,7 @@ function AccountButton() {
               ["/account?tab=orders", "سفارش‌های من", Package],
               ["/account?tab=profile", "اطلاعات حساب", UserRound],
               ["/account?tab=addresses", "نشانی‌ها", MapPin],
+              ["/support", "تیکت‌های پشتیبانی", Headset],
             ].map(([href, label, Icon]) => {
               const I = Icon as typeof Package;
               return (
@@ -164,8 +210,8 @@ export function Header() {
               <Store className="size-5" />
             </span>
             <span className="leading-tight">
-              <span className="block text-lg font-bold text-ink-950">ری‌تک</span>
-              <span className="hidden text-[11px] text-slate-500 sm:block">لپ‌تاپ استوک با شناسنامه</span>
+              <span className="block text-lg font-bold text-ink-950">{BRAND.name}</span>
+              <span className="hidden text-[11px] text-slate-500 sm:block">{BRAND.fullName}</span>
             </span>
           </Link>
 
@@ -179,6 +225,9 @@ export function Header() {
               <PackageSearch className="size-5" />
               پیگیری سفارش
             </Link>
+            <Suspense fallback={null}>
+              <SupportLink />
+            </Suspense>
             <AccountButton />
             <CartButton />
           </div>
@@ -194,7 +243,7 @@ export function Header() {
       {open && (
         <div className="animate-fade-up border-b border-slate-200 bg-white px-4 pb-4 pt-3 lg:hidden">
           <SearchBox className="mb-3 md:hidden" onDone={() => setOpen(false)} />
-          {[...NAV, { href: "/track", label: "پیگیری سفارش", icon: PackageSearch }].map(({ href, label, icon: Icon }) => (
+          {[...NAV, { href: "/track", label: "پیگیری سفارش", icon: PackageSearch }, { href: "/support", label: "پشتیبانی و تیکت", icon: Headset }].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}
               className="flex items-center gap-2 rounded-lg px-3 py-3 text-slate-700 hover:bg-slate-50">
               <Icon className="size-5 text-brand-500" />

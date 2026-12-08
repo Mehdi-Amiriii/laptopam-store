@@ -10,7 +10,7 @@ export default function TradeInPage() {
         <h1 className="text-3xl font-bold text-ink-950 sm:text-4xl">لپ‌تاپ قدیمیت رو بده، نو تر ببر</h1>
         <p className="mt-3 text-sm leading-7 text-slate-500">
           قیمت تقریبی را همین الان ببین. اگر خواستی شماره بگذار تا کارشناس ما برای قیمت قطعی تماس بگیرد؛ مبلغ را
-          می‌توانی موقع خرید از ری‌تک کسر کنی.
+          می‌توانی موقع خرید از ما کسر کنی.
         </p>
       </div>
       <TradeInForm />

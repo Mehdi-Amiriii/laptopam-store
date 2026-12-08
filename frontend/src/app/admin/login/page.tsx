@@ -31,7 +31,7 @@ export default function AdminLoginPage() {
             <Store className="size-7" />
           </span>
           <h1 className="mt-4 text-xl font-bold text-ink-950">ورود به پنل مدیریت</h1>
-          <p className="mt-1 text-sm text-slate-500">فروشگاه ری‌تک</p>
+          <p className="mt-1 text-sm text-slate-500">لپ‌تاپم — خدمات لپ‌تاپ احمدی‌پور</p>
         </div>
         <label className="block">
           <span className="field-label">رمز عبور</span>

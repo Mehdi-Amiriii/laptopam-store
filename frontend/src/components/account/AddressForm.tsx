@@ -15,7 +15,7 @@ export const PROVINCES = [
 type Draft = Omit<Address, "id">;
 
 export const EMPTY_ADDRESS: Draft = {
-  title: "خانه", receiver: "", phone: "", province: "تهران", city: "تهران", address: "", postal_code: "", is_default: false,
+  title: "خانه", receiver: "", phone: "", province: "", city: "", address: "", postal_code: "", is_default: false,
 };
 
 export function AddressForm({ initial, onDone, onCancel }: {
@@ -48,7 +48,10 @@ export function AddressForm({ initial, onDone, onCancel }: {
       <label><span className="field-label">نام گیرنده</span><input required value={draft.receiver} onChange={set("receiver")} className="field" /></label>
       <label><span className="field-label">موبایل گیرنده</span><input required value={draft.phone} onChange={set("phone")} inputMode="tel" className="field" /></label>
       <label><span className="field-label">استان</span>
-        <select value={draft.province} onChange={set("province")} className="field">{PROVINCES.map((p) => <option key={p}>{p}</option>)}</select></label>
+        <select required value={draft.province} onChange={set("province")} className="field">
+            <option value="" disabled>انتخاب استان…</option>
+            {PROVINCES.map((p) => <option key={p}>{p}</option>)}
+          </select></label>
       <label><span className="field-label">شهر</span><input required value={draft.city} onChange={set("city")} className="field" /></label>
       <label><span className="field-label">کد پستی ۱۰ رقمی</span><input required value={draft.postal_code} onChange={set("postal_code")} inputMode="numeric" className="field ltr text-right" /></label>
       <label className="sm:col-span-2"><span className="field-label">نشانی کامل</span>

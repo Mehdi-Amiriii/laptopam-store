@@ -55,7 +55,7 @@ export function MockGateway() {
         </div>
         <p className="mt-6 text-sm text-slate-400">مبلغ قابل پرداخت</p>
         <p className="mt-1 text-3xl font-bold">{toman(order.total)}</p>
-        <p className="mt-2 text-xs text-slate-400">پذیرنده: فروشگاه ری‌تک · سفارش <span className="ltr font-mono">{order.code}</span></p>
+        <p className="mt-2 text-xs text-slate-400">پذیرنده: خدمات لپ‌تاپ احمدی‌پور · سفارش <span className="ltr font-mono">{order.code}</span></p>
       </div>
       <div className="space-y-4 p-6">
         <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">

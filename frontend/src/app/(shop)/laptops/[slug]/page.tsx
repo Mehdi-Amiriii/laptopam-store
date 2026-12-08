@@ -63,7 +63,7 @@ function SpecsTable({ laptop }: { laptop: Laptop }) {
     ["صفحه‌نمایش", `${faNumber(laptop.screen_inch)} اینچ ${laptop.screen_res}${laptop.touch ? " · لمسی" : ""}`],
     ["کیبورد", laptop.backlit ? "نوردار" : "معمولی"],
     ["وزن", `${faNumber(laptop.weight_kg)} کیلوگرم`],
-    ["گارانتی", `${faNumber(laptop.warranty_months)} ماه گارانتی ری‌تک`],
+    ["گارانتی", `${faNumber(laptop.warranty_months)} ماه گارانتی فروشگاه`],
   ];
   return (
     <dl className="divide-y divide-slate-100">
@@ -226,7 +226,7 @@ async function Passport({ params }: { params: Params }) {
             </span>
             <div>
               <div className={`font-bold ${gradeInfo.text}`}>{gradeInfo.label}</div>
-              <div className="text-xs text-slate-500">گرید ظاهری ری‌تک</div>
+              <div className="text-xs text-slate-500">گرید ظاهری فروشگاه</div>
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-slate-600">{laptop.grade_notes}</p>

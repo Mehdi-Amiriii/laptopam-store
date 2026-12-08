@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { BadgeCheck, ClipboardCheck, Eye, HeartHandshake, Recycle, Store } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "درباره‌ی ما",
-  description: "ری‌تک فروشگاه تخصصی لپ‌تاپ استوک است؛ هر دستگاه قبل از فروش تست و برایش شناسنامه‌ی عمومی منتشر می‌شود.",
+  description: "لپ‌تاپم (خدمات لپ‌تاپ احمدی‌پور) فروشگاه تخصصی لپ‌تاپ استوک است؛ هر دستگاه قبل از فروش تست و برایش شناسنامه‌ی عمومی منتشر می‌شود.",
 };
 
 const VALUES = [
@@ -23,7 +24,7 @@ export default function AboutPage() {
           <Store className="mx-auto size-12 text-brand-400" />
           <h1 className="mt-6 text-4xl font-bold">ما لپ‌تاپ استوک را قابل اعتماد می‌کنیم</h1>
           <p className="mt-5 leading-8 text-slate-300">
-            ری‌تک با یک ایده‌ی ساده شروع شد: خریدار لپ‌تاپ کارکرده باید دقیقاً بداند چه می‌خرد. برای همین هر دستگاه ما
+            {BRAND.fullName} با یک ایده‌ی ساده شروع شد: خریدار لپ‌تاپ کارکرده باید دقیقاً بداند چه می‌خرد. برای همین هر دستگاه ما
             یک «شناسنامه» دارد که قبل از خرید می‌بینید و بعد از خرید هم همراه دستگاه است.
           </p>
         </div>
@@ -42,9 +43,9 @@ export default function AboutPage() {
       <section className="mx-auto mt-16 max-w-3xl px-4 text-center">
         <BadgeCheck className="mx-auto size-10 text-brand-500" />
         <p className="mt-4 leading-8 text-slate-600">
-          فروشگاه حضوری ما در تهران پذیرای شماست؛ می‌توانید هر دستگاه را آنلاین رزرو کنید و قبل از خرید، حضوری تست کنید.
+          می‌توانید هر دستگاه را آنلاین رزرو کنید و قبل از خرید، حضوری تست کنید؛ برای سایر شهرها هم با پست پیشتاز و بیمه ارسال می‌کنیم.
         </p>
-        <Link href="/contact" className="btn-primary mt-6">تماس و آدرس فروشگاه</Link>
+        <Link href="/contact" className="btn-primary mt-6">راه‌های تماس با ما</Link>
       </section>
     </div>
   );

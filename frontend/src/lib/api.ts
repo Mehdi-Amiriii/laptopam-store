@@ -4,7 +4,6 @@
 
 export const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-export const SHOP_PHONE = "021-00000000";
 
 export type CheckStatus = "ok" | "warn" | "fail";
 

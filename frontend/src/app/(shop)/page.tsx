@@ -12,7 +12,7 @@ import { CardGridSkeleton } from "@/components/Skeletons";
 
 const TRUST = [
   { icon: CheckCircle2, title: "تست ۱۲ مرحله‌ای", text: "کیبورد، صفحه، باتری، دما و حافظه؛ همه ثبت‌شده در شناسنامه" },
-  { icon: Truck, title: "ارسال سریع و بیمه‌شده", text: "پیک همان روز در تهران، پست پیشتاز به سراسر کشور" },
+  { icon: Truck, title: "ارسال سریع و بیمه‌شده", text: "پیک همان روز درون‌شهری، پست پیشتاز با کد رهگیری به سراسر کشور" },
   { icon: ShieldCheck, title: "گارانتی تا ۶ ماه", text: "استعلام گارانتی با شماره سریال دستگاه" },
   { icon: CalendarCheck, title: "رزرو و تست حضوری", text: "۲۴ ساعت برای شما نگه می‌داریم تا بیایید ببینید" },
 ];
@@ -228,7 +228,7 @@ export default function HomePage() {
           <Repeat className="relative size-10" />
           <h3 className="relative mt-5 text-2xl font-bold">لپ‌تاپ قدیمیت رو بده، نو تر ببر</h3>
           <p className="relative mt-3 max-w-md text-sm leading-7 text-white/85">
-            در کمتر از یک دقیقه قیمت تقریبی لپ‌تاپ فعلی‌ات را ببین و موقع خرید از ری‌تک، به‌عنوان بخشی از مبلغ حساب کن.
+            در کمتر از یک دقیقه قیمت تقریبی لپ‌تاپ فعلی‌ات را ببین و موقع خرید از لپ‌تاپم، به‌عنوان بخشی از مبلغ حساب کن.
           </p>
           <span className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-ink-950 px-5 py-3 text-sm font-medium">
             تخمین قیمت فوری <ArrowLeft className="size-4 transition group-hover:-translate-x-1" />

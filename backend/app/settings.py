@@ -22,7 +22,11 @@ def _load_env_file() -> None:
 _load_env_file()
 
 SITE_URL = os.environ.get("RETECH_SITE_URL", "http://localhost:3000").rstrip("/")
-SHOP_NAME = os.environ.get("RETECH_SHOP_NAME", "ری‌تک")
+SHOP_NAME = os.environ.get("RETECH_SHOP_NAME", "لپ‌تاپم")
+SHOP_FULL_NAME = os.environ.get("RETECH_SHOP_FULL_NAME", "خدمات لپ‌تاپ احمدی‌پور")
+SHOP_WHATSAPP = os.environ.get("RETECH_SHOP_WHATSAPP", "989166180728")
+# Where "new ticket / customer replied" notifications go (optional).
+ADMIN_EMAIL = os.environ.get("RETECH_ADMIN_EMAIL", "")
 
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))

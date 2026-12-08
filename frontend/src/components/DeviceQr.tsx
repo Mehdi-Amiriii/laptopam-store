@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 
 export function DeviceQr({ slug, serial }: { slug: string; serial: string }) {
-  const [origin, setOrigin] = useState("https://retech.ir");
+  const [origin, setOrigin] = useState(process.env.NEXT_PUBLIC_SITE_URL ?? "");
   useEffect(() => setOrigin(window.location.origin), []);
 
   return (
